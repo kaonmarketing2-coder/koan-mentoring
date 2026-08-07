@@ -965,7 +965,7 @@ async function renderSubmissions() {
           </div>
           <div style="font-size:12px;color:var(--gray-500);margin-bottom:4px">${s.review || '후기 없음'}</div>
           ${s.image_url ? `<a href="${s.image_url}" target="_blank" style="font-size:11px;color:var(--primary);text-decoration:none;font-weight:500;margin-right:10px">🖼️ 사진 보기</a>` : ''}
-          ${s.doc_url ? `<a href="${s.doc_url}" target="_blank" style="font-size:11px;color:var(--blue);text-decoration:none;font-weight:500">📎 첨부파일 보기</a>` : ''}
+          ${s.doc_url ? `<a href="javascript:void(0)" onclick="downloadAttachedFile('${s.doc_url}')" style="font-size:11px;color:var(--blue);text-decoration:none;font-weight:500">📎 첨부파일 다운로드</a>` : ''}
           ${st === 'rejected' && s.reject_reason ? `<div class="reject-reason-box">반려 사유: ${s.reject_reason}</div>` : ''}
         </div>
         <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
@@ -1242,7 +1242,7 @@ window.refreshSubmitForm = function() {
               <div style="font-size:11px;font-weight:700;color:var(--gray-500);margin-bottom:3px">기존 제출 내용</div>
               <div style="font-size:12px;color:var(--gray-600);">${rejectedSub.review || '후기 없음'}</div>
               ${rejectedSub.image_url ? `<a href="${rejectedSub.image_url}" target="_blank" style="font-size:11px;color:var(--primary);text-decoration:none;font-weight:500;display:inline-block;margin-top:4px">🖼️ 사진 보기</a>` : ''}
-              ${rejectedSub.doc_url ? `<a href="${rejectedSub.doc_url}" target="_blank" style="font-size:11px;color:var(--blue);text-decoration:none;font-weight:500;display:inline-block;margin-top:4px;margin-left:8px">📎 첨부파일 보기</a>` : ''}
+              ${rejectedSub.doc_url ? `<a href="javascript:void(0)" onclick="event.stopPropagation();downloadAttachedFile('${rejectedSub.doc_url}')" style="font-size:11px;color:var(--blue);text-decoration:none;font-weight:500;display:inline-block;margin-top:4px;margin-left:8px">📎 첨부파일 다운로드</a>` : ''}
             </div>
             <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="event.stopPropagation();selectMissionToSubmit('${m.id}','${m.name}')">✏️ 수정하여 재제출</button>
           ` : ''}
@@ -1320,6 +1320,26 @@ window.handleDocSelect = function(input) {
   const sizeTxt = file.size > 1024*1024 ? `${(file.size/1024/1024).toFixed(1)}MB` : `${(file.size/1024).toFixed(0)}KB`;
   text.innerHTML = `<span style="color:var(--green);font-weight:600">✓ ${file.name}</span><br><span style="color:var(--gray-400)">${sizeTxt}</span>`;
   area.classList.add('file-attached');
+};
+
+// 첨부파일 다운로드 (새 탭에서 깨져 보이는 문제 방지 - blob으로 강제 다운로드)
+window.downloadAttachedFile = async function(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('파일을 불러올 수 없습니다.');
+    const blob = await res.blob();
+    const filename = decodeURIComponent(url.split('/').pop().split('?')[0]) || 'attachment';
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(blobUrl);
+  } catch (e) {
+    toast('파일 다운로드 실패: ' + e.message, 'error');
+  }
 };
 
 // 후기 글자수 카운터
