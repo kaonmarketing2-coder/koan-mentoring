@@ -1155,9 +1155,9 @@ async function renderMemberSubmit() {
           <div class="form-group" style="margin:0">
             <div class="file-upload-area" id="doc-upload-area" onclick="document.getElementById('sf-doc').click()">
               <div class="file-upload-icon">📎</div>
-              <div class="file-upload-text" id="doc-upload-text"><span>문서 파일</span><br>PDF, DOCX, XLSX 등</div>
+              <div class="file-upload-text" id="doc-upload-text"><span>문서 파일</span><br>PDF, DOCX, XLSX, JSON 등</div>
             </div>
-            <input type="file" id="sf-doc" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" style="display:none" onchange="handleDocSelect(this)">
+            <input type="file" id="sf-doc" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.json" style="display:none" onchange="handleDocSelect(this)">
           </div>
         </div>
       </div>
@@ -1595,7 +1595,7 @@ window.submitMission = async function() {
   if (imgArea) imgArea.classList.remove('file-attached');
   if (imgText) imgText.innerHTML = '<span>사진 선택</span><br>JPG, PNG, GIF 등 이미지';
   if (docArea) docArea.classList.remove('file-attached');
-  if (docText) docText.innerHTML = '<span>파일 선택</span><br>PDF, DOCX, XLSX, PPT 등';
+  if (docText) docText.innerHTML = '<span>파일 선택</span><br>PDF, DOCX, XLSX, JSON 등';
   document.getElementById('sf-review').value = '';
   const counter = document.getElementById('review-counter');
   const hint = document.getElementById('review-hint');
